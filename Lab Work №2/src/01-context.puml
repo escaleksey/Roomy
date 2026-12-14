@@ -1,0 +1,40 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Context>
+
+title Roomy · Системный контекст (C4, уровень 1)
+skinparam defaultFontName SansSerif
+skinparam dpi 145
+skinparam LegendFontColor #253549
+skinparam packageTitleAlignment left
+skinparam nodesep 35
+skinparam ranksep 48
+AddRelTag("link", $lineStyle=DashedLine())
+SHOW_PERSON_OUTLINE()
+
+Person(member, "Участник проекта", "Сотрудник или преподаватель.", $type="Person")
+Person(admin, "Администратор проекта", "Владелец настроек проекта.", $type="Person")
+Person(keeper, "Ответственный за оборудование", "Сотрудник, ведущий учёт техники.", $type="Person")
+Person(approver, "Согласующий", "Принимает решения по заявкам.", $type="Person")
+Person(guest, "Внешний клиент", "Гость без учётной записи.", $type="Person")
+
+System(roomy, "Roomy", "Учитывает ресурсы проекта и бронирует\nпомещения и оборудование одним комплектом.", $type="System")
+System_Ext(mail, "Почтовый сервис", "Доставляет гостевые письма.", $type="External System")
+
+Rel_D(member, roomy, "Бронирует комплект", "HTTPS", $tags="link")
+Rel_D(admin, roomy, "Настраивает роли,\nправила и планы", "HTTPS", $tags="link")
+Rel_D(keeper, roomy, "Обновляет сведения\nо технике", "HTTPS", $tags="link")
+Rel_U(approver, roomy, "Согласует заявки", "HTTPS", $tags="link")
+Rel_U(guest, roomy, "Бронирует ресурс\nи проверяет статус", "HTTPS", $tags="link")
+Rel_D(roomy, mail, "Передаёт письмо\nсо ссылкой", "SMTP с TLS", $tags="link")
+Rel_R(mail, guest, "Доставляет ссылку", "Электронная почта", $tags="link")
+
+hide stereotype
+legend right
+**Условные обозначения**
+|<#08427B>    | Пользователь |
+|<#1168BD>    | Проектируемая система |
+|<#999999>    | Внешняя система |
+| Стрелка | Направление взаимодействия |
+endlegend
+@enduml

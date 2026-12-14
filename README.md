@@ -17,3 +17,17 @@
 ## Лабораторные работы
 
 - [Лабораторная работа №1](./Lab%20Work%20%E2%84%961/docs/LAB_1_REPORT.md)
+- [Лабораторная работа №2. Архитектура Roomy по модели C4](./Lab%20Work%20%E2%84%962/docs/LAB_2_REPORT.md)
+
+<details>
+<summary>Четыре диаграммы C4 из лабораторной работы №2</summary>
+
+![Системный контекст](./Lab%20Work%20%E2%84%962/docs/c4/01-context.png)
+
+![Контейнеры](./Lab%20Work%20%E2%84%962/docs/c4/02-containers.png)
+
+![Компоненты основного API](./Lab%20Work%20%E2%84%962/docs/c4/03-components-api.png)
+
+![Компоненты фонового обработчика](./Lab%20Work%20%E2%84%962/docs/c4/04-components-worker.png)
+
+</details>
