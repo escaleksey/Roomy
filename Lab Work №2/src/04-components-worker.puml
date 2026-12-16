@@ -1,0 +1,48 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Component>
+
+title Roomy · Компоненты фонового обработчика (C4, уровень 3)
+skinparam defaultFontName SansSerif
+skinparam dpi 145
+skinparam LegendFontColor #253549
+skinparam packageTitleAlignment left
+skinparam nodesep 35
+skinparam ranksep 48
+AddRelTag("link", $lineStyle=DashedLine())
+
+ContainerQueue(mq, "Очередь задач", "Container: Broker / RabbitMQ", "Доставляет задания после публикации.")
+ContainerDb(db, "Данные Roomy", "Container: Database / PostgreSQL", "Хранит задания и результаты отправки.")
+Container(api, "Основное API", "Container: API / Go", "Применяет правила перехода статусов.")
+System_Ext(mail, "Почтовый сервис", "Доставляет гостевые письма.", $type="External System")
+
+Container_Boundary(worker, "Фоновый обработчик") {
+    Component(consumer, "Потребитель задач", "Component: Go / AMQP", "Выбирает обработчик по типу задания.\nFR-07, FR-11")
+    Component(email, "Гостевые письма", "Component: Go", "Проверяет задание и отправляет ссылку.\nFR-11")
+    Component(expiry, "Обработка срока", "Component: Go", "Инициирует проверку срока заявки.\nFR-07")
+    Component(smtp, "Почтовый адаптер", "Component: Go / SMTP", "Передаёт письмо провайдеру.\nFR-11")
+    Component(repo, "Репозиторий доставки", "Component: Go / SQL", "Читает письмо и сохраняет результат.\nFR-11")
+    Component(client, "Клиент основного API", "Component: Go / HTTP", "Вызывает служебную операцию API.\nFR-07")
+}
+Rel_D(mq, consumer, "Доставляет задание", "AMQP", $tags="link")
+Rel_D(consumer, email, "Поручает отправку", "Вызов Go", $tags="link")
+Rel_D(consumer, expiry, "Поручает проверку", "Вызов Go", $tags="link")
+Rel_D(email, smtp, "Передаёт письмо", "Вызов Go", $tags="link")
+Rel_D(email, repo, "Проверяет и отмечает\nзадание", "Вызов Go", $tags="link")
+Rel_D(expiry, client, "Передаёт команду", "Вызов Go", $tags="link")
+Rel_D(smtp, mail, "Отправляет ссылку", "SMTP с TLS", $tags="link")
+Rel_D(repo, db, "Читает задание,\nсохраняет результат", "SQL/TCP", $tags="link")
+Rel_D(client, api, "Запрашивает проверку\nсрока и статуса", "HTTPS/REST", $tags="link")
+
+hide stereotype
+legend right
+**Условные обозначения**
+|<#438DD5>    | Контейнер |
+|<#85BBF0>    | Компонент |
+|<#999999>    | Внешняя система |
+| Цилиндр | База данных |
+| Очередь | Брокер сообщений |
+| Пунктирная рамка | Граница контейнера |
+| Стрелка | Направление взаимодействия |
+endlegend
+@enduml

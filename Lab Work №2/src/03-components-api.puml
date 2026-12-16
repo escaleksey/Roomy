@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Component>
+
+title Roomy · Компоненты основного API (C4, уровень 3)
+skinparam defaultFontName SansSerif
+skinparam dpi 145
+skinparam LegendFontColor #253549
+skinparam packageTitleAlignment left
+skinparam nodesep 35
+skinparam ranksep 48
+AddRelTag("link", $lineStyle=DashedLine())
+
+Container(web, "Веб-клиент", "Container: SPA / React", "Интерфейс участников и гостей.")
+Container(worker, "Фоновый обработчик", "Container: Worker / Go", "Обрабатывает сроки согласования.")
+ContainerDb(db, "Данные Roomy", "Container: Database / PostgreSQL", "Хранит ресурсы, заявки и историю.")
+ContainerQueue(mq, "Очередь задач", "Container: Broker / RabbitMQ", "Передаёт задания обработчику.")
+
+Container_Boundary(api, "Основное API") {
+    Component(http, "HTTP-контроллеры", "Component: Go / net/http", "Принимают команды и запросы.\nFR-01–FR-12")
+    Component(access, "Проекты и доступ", "Component: Go", "Ведёт роли и проверяет\nправа или токен.\nFR-01, FR-02, FR-08")
+    Component(catalog, "Каталог и планы", "Component: Go", "Ведёт карточки, планы и журнал.\nFR-03–FR-05, FR-12")
+    Component(booking, "Сервис бронирования", "Component: Go", "Управляет комплектом и заявкой.\nFR-06–FR-11")
+    Component(policy, "Правила бронирования", "Component: Go", "Проверяет лимиты, интервалы и отмену.\nFR-02, FR-06, FR-07, FR-09, FR-10")
+    Component(repo, "Репозитории проекта", "Component: Go / SQL", "Сохраняют комплект и аудит атомарно.\nFR-01–FR-12")
+    Component(publisher, "Публикатор задач", "Component: Go / AMQP", "Публикует готовые записи outbox.\nFR-07, FR-11")
+}
+Rel_D(web, http, "Передаёт запрос", "HTTPS/REST", $tags="link")
+Rel_D(worker, http, "Проверяет срок", "HTTPS/REST", $tags="link")
+Rel_D(http, access, "Управляет доступом", "Вызов Go", $tags="link")
+Rel_D(http, catalog, "Читает и обновляет\nкаталог", "Вызов Go", $tags="link")
+Rel_D(http, booking, "Передаёт команду", "Вызов Go", $tags="link")
+Rel_D(http, policy, "Меняет настройки", "Вызов Go", $tags="link")
+Rel_R(booking, policy, "Проверяет правила", "Вызов Go", $tags="link")
+Rel_D(access, repo, "Читает и сохраняет\nроли проекта", "Вызов Go", $tags="link")
+Rel_D(catalog, repo, "Читает и сохраняет\nкарточки", "Вызов Go", $tags="link")
+Rel_D(booking, repo, "Сохраняет комплект,\nисторию и задание", "Вызов Go", $tags="link")
+Rel_D(policy, repo, "Читает и сохраняет\nправила", "Вызов Go", $tags="link")
+Rel_R(publisher, repo, "Читает и отмечает\nзадания", "Вызов Go", $tags="link")
+Rel_D(repo, db, "Выполняет транзакции", "SQL/TCP", $tags="link")
+Rel_D(publisher, mq, "Публикует задания", "AMQP", $tags="link")
+
+hide stereotype
+legend right
+**Условные обозначения**
+|<#438DD5>    | Контейнер |
+|<#85BBF0>    | Компонент |
+| Цилиндр | База данных |
+| Очередь | Брокер сообщений |
+| Пунктирная рамка | Граница контейнера |
+| Стрелка | Направление взаимодействия |
+endlegend
+@enduml
