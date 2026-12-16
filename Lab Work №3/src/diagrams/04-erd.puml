@@ -1,0 +1,78 @@
+@startuml
+!pragma layout smetana
+title Roomy · Данные для резервирования
+skinparam dpi 125
+skinparam shadowing false
+hide circle
+entity project {
+ * id : bigint <<PK>>
+ --
+ * guests_allowed : boolean
+ * approval_required : boolean
+ * duration_minutes : integer
+ * horizon_days : integer
+ * active_limit : integer
+}
+entity project_member {
+ * project_id : bigint <<PK, FK>>
+ * id : bigint <<PK>>
+ --
+ * session_hash : bytea <<UQ>>
+ * can_book : boolean
+}
+entity resource {
+ * project_id : bigint <<PK, FK>>
+ * id : bigint <<PK>>
+ --
+ * name : text
+ room_id : bigint <<FK>>
+ * available : boolean
+ * bookable : boolean
+ * published : boolean
+}
+entity booking {
+ * project_id : bigint <<PK, FK>>
+ * id : bigint <<PK>>
+ --
+ member_id : bigint <<FK>>
+ guest_email : text
+ guest_hash : bytea <<UQ>>
+ * starts_at : timestamptz
+ * ends_at : timestamptz
+ * purpose : text
+ * status : text
+}
+entity booking_item {
+ * project_id : bigint <<PK, FK>>
+ * booking_id : bigint <<PK, FK>>
+ * resource_id : bigint <<PK, FK>>
+}
+entity booking_event {
+ * id : bigint <<PK>>
+ --
+ * project_id : bigint <<FK>>
+ * booking_id : bigint <<FK>>
+ * new_status : text
+ * changed_at : timestamptz
+}
+entity guest_outbox {
+ * project_id : bigint <<PK, FK>>
+ * booking_id : bigint <<PK, FK>>
+ --
+ * link_token : text <<UQ>>
+}
+project ||--o{ project_member
+project ||--o{ resource
+project ||--o{ booking
+project_member |o--o{ booking : автор
+resource |o--o{ resource : комната
+booking ||--|{ booking_item
+resource ||--o{ booking_item
+booking ||--o{ booking_event
+booking ||--o| guest_outbox
+legend bottom
+● обязательное поле     без маркера — допускает NULL
+PK — первичный ключ     FK — внешний ключ     UQ — уникальное поле
+Связи между проектными объектами включают project_id.
+endlegend
+@enduml

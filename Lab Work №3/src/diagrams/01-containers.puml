@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+!include <C4/C4_Container>
+
+title Roomy · Контейнеры · резервирование комплекта (C4, уровень 2)
+skinparam defaultFontName SansSerif
+skinparam dpi 145
+skinparam LegendFontColor #253549
+skinparam packageTitleAlignment left
+skinparam nodesep 35
+skinparam ranksep 48
+AddContainerTag("UC06", $bgColor="#FFE8AD", $fontColor="#38270A", $borderColor="#936312")
+AddRelTag("link", $lineStyle=DashedLine())
+
+System_Boundary(roomy, "Roomy") {
+    Container(web, "Веб-клиент", "Container: SPA / React", "Показывает план, каталог и формы заявок.")
+    Container(api, "Основное API", "Container: API / Go", "Проверяет права и правила,\nсохраняет весь комплект.", $tags="UC06")
+    Container(worker, "Фоновый обработчик", "Container: Worker / Go", "Отправляет письма и обрабатывает\nсроки согласования.")
+    ContainerDb(db, "Данные Roomy", "Container: Database / PostgreSQL", "Хранит ресурсы, заявки,\nисторию и исходящие задания.")
+    ContainerQueue(mq, "Очередь задач", "Container: Broker / RabbitMQ", "Передаёт задания обработчику.")
+}
+System_Ext(mail, "Почтовый сервис", "Доставляет гостевые письма.", $type="External System")
+
+Rel_D(web, api, "Запрашивает ресурсы\nи изменяет заявки", "HTTPS/REST", $tags="link")
+Rel_D(api, db, "Читает и изменяет\nданные проекта", "SQL/TCP", $tags="link")
+Rel_R(api, mq, "Публикует задания", "AMQP", $tags="link")
+Rel_D(mq, worker, "Доставляет\nзадания", "AMQP", $tags="link")
+Rel_L(worker, api, "Проверяет срок\nзаявки", "HTTPS/REST", $tags="link")
+Rel_D(worker, db, "Читает письмо,\nфиксирует отправку", "SQL/TCP", $tags="link")
+Rel_D(worker, mail, "Отправляет\nписьмо", "SMTP с TLS", $tags="link")
+
+hide stereotype
+legend right
+**Условные обозначения**
+|<#FFE8AD>    | Реализация UC-06 |
+|<#438DD5>    | Контейнер |
+|<#999999>    | Внешняя система |
+| Цилиндр | База данных |
+| Очередь | Брокер сообщений |
+| Пунктирная рамка | Граница системы |
+| Стрелка | Направление взаимодействия |
+endlegend
+@enduml

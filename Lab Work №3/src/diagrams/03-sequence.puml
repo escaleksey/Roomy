@@ -1,0 +1,29 @@
+@startuml
+title Roomy · UC-06 · Резервирование комплекта
+skinparam dpi 130
+hide footbox
+
+participant "Веб-клиент" as web
+participant "HTTP API\nMiddleware и обработчик" as api
+participant "Сценарий\nбронирования" as uc
+participant "Репозиторий" as repo
+database "PostgreSQL" as db
+
+web -> api : Создать заявку\n(интервал и ресурсы)
+api -> uc : Подготовить заявку\n(автор и комплект)
+uc -> repo : Проверить доступность\nпо правилам проекта
+repo -> db : Проверить занятость под блокировкой
+db --> repo : Результат проверки
+repo --> uc : Подготовленная заявка или конфликт
+uc --> api : Результат
+
+alt Ресурс занят
+  api --> web : 409 Conflict
+else Комплект свободен
+  api -> repo : Сохранить подготовленную заявку
+  repo -> db : Сохранить комплект в той же транзакции
+  db --> repo : Номер и статус заявки
+  repo --> api : Заявка сохранена
+  api --> web : 201 Created · номер и статус
+end
+@enduml
