@@ -1,0 +1,32 @@
+name: roomy-lab3
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: roomy
+      POSTGRES_USER: roomy
+      POSTGRES_PASSWORD: local-demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/app/sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./src/app/sql/demo.sql:/docker-entrypoint-initdb.d/02-demo.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "roomy", "-d", "roomy"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build: ./src/app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://roomy:local-demo@db:5432/roomy?sslmode=disable
+      ROOMY_ADDR: ":8080"
+    ports:
+      - "127.0.0.1:${ROOMY_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
